@@ -9,19 +9,28 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from datetime import datetime, date
 import streamlit as st
 import pandas as pd
-from utils.style import inject_css, hero, card_start, card_end, stat_badges, status_badge, footer
+from utils.style import inject_css, hero, card_start, card_end, stat_badges, status_badge, icon, footer
 from utils import db
 
 st.set_page_config(page_title="대시보드 | QR 라벨기", page_icon="📊", layout="wide")
 inject_css()
-hero("📊 대시보드", f"전체 현황 한눈에 · {date.today().strftime('%Y년 %m월 %d일')}")
+
+# ── 사이드바 브랜딩 ──
+st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
+
+hero("대시보드", f"전체 현황 한눈에 · {date.today().strftime('%Y년 %m월 %d일')}")
 
 items_df = db.load_items()
 logs_df = db.load_logs()
 total = len(items_df)
 
 if total == 0:
-    st.info("등록된 상품이 없습니다. 라벨 생성 또는 재고 관리에서 상품을 먼저 등록하세요.")
+    st.markdown(f"""
+    <div class="toss-alert toss-alert-info">
+        {icon("info", 20, "#0969da")}
+        <span>등록된 상품이 없습니다. 라벨 생성 또는 재고 관리에서 상품을 먼저 등록하세요.</span>
+    </div>
+    """, unsafe_allow_html=True)
     footer()
     st.stop()
 
@@ -64,14 +73,18 @@ stat_badges([
 st.divider()
 
 # ── 탭 구성 ──
-tab_exp, tab_stock, tab_log = st.tabs(["🕐 유통기한 현황", "📦 재고 현황", "📝 최근 이력"])
+tab_exp, tab_stock, tab_log = st.tabs([
+    "유통기한 현황",
+    "재고 현황",
+    "최근 이력",
+])
 
 # ── 탭 1: 유통기한 ──
 with tab_exp:
     # 만료/긴급 상품
     critical = exp_df[exp_df["color"].isin(["black", "red"])].sort_values("d_day")
     if not critical.empty:
-        card_start(f"🚨 긴급 — 만료/임박 상품 ({len(critical)}건)")
+        card_start(f"{icon('error', 20, '#dc2626')} 긴급 — 만료/임박 상품 ({len(critical)}건)")
         for _, r in critical.iterrows():
             color = "#991b1b" if r["color"] == "black" else "#dc2626"
             bg = "#fef2f2" if r["color"] == "black" else "#fff5f5"
@@ -94,7 +107,7 @@ with tab_exp:
     # 주의 상품
     warn = exp_df[exp_df["color"] == "orange"].sort_values("d_day")
     if not warn.empty:
-        card_start(f"⚠️ 주의 — 7일 이내 ({len(warn)}건)")
+        card_start(f"{icon('warning', 20, '#f59e0b')} 주의 — 7일 이내 ({len(warn)}건)")
         for _, r in warn.iterrows():
             st.markdown(f"""
             <div style="display:flex; align-items:center; gap:1rem; padding:0.5rem 1rem;
@@ -113,7 +126,7 @@ with tab_exp:
     # 안전 상품
     ok = exp_df[exp_df["color"] == "green"].sort_values("d_day")
     if not ok.empty:
-        with st.expander(f"✅ 정상 상품 ({len(ok)}건)", expanded=False):
+        with st.expander(f"정상 상품 ({len(ok)}건)", expanded=False):
             display = ok[["item_id", "name", "expiry_date", "label", "stock"]].copy()
             display.columns = ["고유번호", "상품명", "유통기한", "D-Day", "재고"]
             st.dataframe(display, use_container_width=True, height=300)
@@ -128,17 +141,17 @@ with tab_stock:
     # 재고 부족 목록
     low_items = items_df[items_df["stock"] <= items_df["min_stock"]].copy()
     if not low_items.empty:
-        card_start(f"📦 재고 부족 상품 ({len(low_items)}건)")
+        card_start(f"{icon('inventory', 20, '#3182f6')} 재고 부족 상품 ({len(low_items)}건)")
         for _, r in low_items.iterrows():
             pct = int(r["stock"] / max(r["min_stock"], 1) * 100)
             bar_color = "#ef4444" if r["stock"] == 0 else ("#f59e0b" if pct < 50 else "#3b82f6")
+            order_text = f" · {icon('error', 14, '#ef4444')} 주문 필요" if r["stock"] == 0 else f" · {icon('warning', 14, '#f59e0b')} 부족"
             st.markdown(f"""
             <div style="padding:0.5rem 1rem; background:#f9fafb; border-radius:8px; margin-bottom:0.5rem;">
                 <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                     <span style="font-weight:600;">{r['name']}</span>
                     <span style="font-size:0.85rem; color:#6b7280;">
-                        {r['stock']}/{r['min_stock']}개
-                        {' · 🚨 주문 필요' if r['stock'] == 0 else ' · ⚠️ 부족'}
+                        {r['stock']}/{r['min_stock']}개 {order_text}
                     </span>
                 </div>
                 <div style="height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden;">
@@ -148,11 +161,16 @@ with tab_stock:
             """, unsafe_allow_html=True)
         card_end()
     else:
-        st.markdown('<div class="alert alert-success">✅ 재고 부족 상품이 없습니다.</div>', unsafe_allow_html=True)
+        st.markdown(f"""
+        <div class="toss-alert toss-alert-success">
+            {icon("task_alt", 20, "#1a7f37")}
+            <span>재고 부족 상품이 없습니다.</span>
+        </div>
+        """, unsafe_allow_html=True)
 
     # 카테고리별 재고
     if items_df["category"].any():
-        card_start("카테고리별 재고 현황")
+        card_start(f"{icon('monitoring', 20, '#3182f6')} 카테고리별 재고 현황")
         cat_summary = items_df.groupby("category").agg(
             상품수=("item_id", "count"),
             총재고=("stock", "sum"),
@@ -163,7 +181,7 @@ with tab_stock:
 
     # 위치별 현황
     if items_df["location"].any():
-        card_start("위치별 현황")
+        card_start(f"{icon('location_on', 20, '#3182f6')} 위치별 현황")
         loc_summary = items_df[items_df["location"] != ""].groupby("location").agg(
             상품수=("item_id", "count"),
             총재고=("stock", "sum"),
@@ -175,9 +193,14 @@ with tab_stock:
 # ── 탭 3: 최근 이력 ──
 with tab_log:
     if logs_df.empty:
-        st.info("아직 처리 이력이 없습니다.")
+        st.markdown(f"""
+        <div class="toss-alert toss-alert-info">
+            {icon("info", 20, "#0969da")}
+            <span>아직 처리 이력이 없습니다.</span>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        card_start(f"최근 이력 (전체 {len(logs_df)}건)")
+        card_start(f"{icon('history', 20, '#3182f6')} 최근 이력 (전체 {len(logs_df)}건)")
 
         # 필터
         fc1, fc2 = st.columns(2)

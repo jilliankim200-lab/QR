@@ -1,113 +1,345 @@
-"""공통 Tailwind 스타일 CSS + 헬퍼 함수"""
+"""토스(Toss) 모바일 스타일 디자인 시스템 + Material Icons"""
 
 import streamlit as st
 
+# Google Material Symbols 아이콘 헬퍼
+def icon(name: str, size: int = 24, color: str = "inherit", weight: int = 400) -> str:
+    """Google Material Symbols 아이콘 HTML 반환."""
+    return (
+        f'<span class="material-symbols-rounded" '
+        f'style="font-size:{size}px; color:{color}; font-variation-settings: '
+        f"'wght' {weight}; vertical-align:middle;\">{name}</span>"
+    )
+
+
 COMMON_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+/* ── 폰트 & Material Icons ── */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap');
+/* Material Icons - link 태그로 로드하여 충돌 방지 */
 
 html, body, [class*="st-"] {
-    font-family: 'Noto Sans KR', sans-serif;
+    font-family: 'Noto Sans KR', -apple-system, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
 }
-.block-container { max-width: 960px; padding-top: 2rem; }
 
-/* 헤더 */
-.hero {
-    text-align: center;
-    padding: 2rem 1rem 1.2rem;
-    margin-bottom: 1.5rem;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    display: inline-block;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: normal;
+    word-wrap: normal;
+    white-space: nowrap;
+    direction: ltr;
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ── 레이아웃 ── */
+.block-container {
+    max-width: 720px !important;
+    padding: 2rem 1.5rem 4rem !important;
+}
+
+/* ── 사이드바 ── */
+[data-testid="stSidebar"] {
+    background: #ffffff;
+    border-right: 1px solid #f2f4f6;
+}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    font-size: 0.95rem;
+}
+
+/* 사이드바 "keyboard_double" 깨진 아이콘 텍스트 숨김 */
+[data-testid="stSidebarCollapsedControl"] {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+}
+[data-testid="stSidebarHeader"] {
+    visibility: hidden;
+    height: 0;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+/* 사이드바 "app" 홈 링크 숨기고 커스텀 대체 */
+[data-testid="stSidebarNav"] li:first-child {
+    display: none;
+}
+
+/* ── 토스 히어로 ── */
+.toss-hero {
+    text-align: left;
+    padding: 2rem 0 1.5rem;
+}
+.toss-hero h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #191f28;
+    margin: 0 0 0.4rem;
+    letter-spacing: -0.5px;
+    line-height: 1.35;
+}
+.toss-hero p {
+    font-size: 0.95rem;
+    color: #8b95a1;
+    margin: 0;
+    font-weight: 400;
+}
+
+/* ── 토스 카드 ── */
+.toss-card {
+    background: #ffffff;
+    border: 1px solid #f2f4f6;
     border-radius: 16px;
-    color: white;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
 }
-.hero h1 { font-size: 1.8rem; font-weight: 700; margin: 0 0 0.4rem; }
-.hero p  { font-size: 0.95rem; opacity: 0.9; margin: 0; }
-
-/* 카드 */
-.card {
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 1.25rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+.toss-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
-.card-title {
-    font-size: 0.8rem; font-weight: 600;
-    color: #6b7280; text-transform: uppercase;
-    letter-spacing: 0.5px; margin-bottom: 0.6rem;
+.toss-card-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #8b95a1;
+    letter-spacing: 0.3px;
+    margin-bottom: 0.75rem;
 }
 
-/* 통계 */
-.stat-row { display: flex; gap: 0.75rem; margin: 1rem 0; }
-.stat-badge {
-    flex: 1; text-align: center; padding: 0.9rem;
-    background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+/* ── 통계 (토스 스타일) ── */
+.toss-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0;
 }
-.stat-badge .num { font-size: 1.6rem; font-weight: 700; color: #111827; }
-.stat-badge .label { font-size: 0.75rem; color: #6b7280; margin-top: 2px; }
+.toss-stat {
+    text-align: center;
+    padding: 1rem 0.5rem;
+    background: #f9fafb;
+    border-radius: 14px;
+}
+.toss-stat .num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #191f28;
+    letter-spacing: -1px;
+}
+.toss-stat .label {
+    font-size: 0.75rem;
+    color: #8b95a1;
+    margin-top: 4px;
+    font-weight: 500;
+}
 
-/* 상태 뱃지 */
+/* ── 상태 뱃지 ── */
 .badge {
-    display: inline-block; padding: 2px 10px; border-radius: 9999px;
-    font-size: 0.75rem; font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
 }
-.badge-green  { background: #d1fae5; color: #065f46; }
-.badge-yellow { background: #fef3c7; color: #92400e; }
-.badge-orange { background: #ffedd5; color: #9a3412; }
-.badge-red    { background: #fee2e2; color: #991b1b; }
-.badge-black  { background: #e5e7eb; color: #374151; }
+.badge-green  { background: #e8f5e9; color: #2e7d32; }
+.badge-yellow { background: #fff8e1; color: #f57f17; }
+.badge-orange { background: #fff3e0; color: #e65100; }
+.badge-red    { background: #ffebee; color: #c62828; }
+.badge-black  { background: #f5f5f5; color: #424242; }
 
-/* 알림 박스 */
-.alert {
-    padding: 0.75rem 1rem; border-radius: 8px;
-    margin: 0.5rem 0; font-size: 0.85rem; line-height: 1.5;
+/* ── 알림 (토스 스타일) ── */
+.toss-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
 }
-.alert-info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
-.alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
-.alert-danger  { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
-.alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.toss-alert-info    { background: #e8f4fd; color: #0969da; }
+.toss-alert-warning { background: #fff8e1; color: #9a6700; }
+.toss-alert-danger  { background: #fff0f0; color: #d1242f; }
+.toss-alert-success { background: #e6f9ed; color: #1a7f37; }
 
-/* 푸터 */
-.footer {
-    text-align: center; padding: 1.2rem; margin-top: 2rem;
-    font-size: 0.7rem; color: #9ca3af; border-top: 1px solid #f3f4f6;
+/* ── 입력 필드 (크게) ── */
+.stTextInput input,
+.stNumberInput input,
+.stDateInput input,
+.stSelectbox [data-baseweb="select"] {
+    font-size: 1.05rem !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #e5e8eb !important;
+    background: #f9fafb !important;
+}
+.stTextInput input:focus,
+.stNumberInput input:focus {
+    border-color: #3182f6 !important;
+    box-shadow: 0 0 0 3px rgba(49,130,246,0.12) !important;
+    background: #fff !important;
+}
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label,
+.stDateInput label,
+.stCheckbox label,
+.stRadio label {
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    color: #4e5968 !important;
 }
 
-/* 버튼 */
-.stDownloadButton > button, .stButton > button[kind="primary"] {
+/* ── 버튼 (토스 블루) ── */
+.stButton > button[kind="primary"],
+.stDownloadButton > button {
     width: 100%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-    color: white !important; border: none !important;
-    padding: 0.7rem 1.5rem !important; border-radius: 10px !important;
-    font-size: 0.95rem !important; font-weight: 600 !important;
+    background: #3182f6 !important;
+    color: white !important;
+    border: none !important;
+    padding: 0.85rem 1.5rem !important;
+    border-radius: 14px !important;
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    transition: background 0.15s !important;
+}
+.stButton > button[kind="primary"]:hover,
+.stDownloadButton > button:hover {
+    background: #1b64da !important;
+}
+.stButton > button[kind="secondary"] {
+    width: 100%;
+    background: #f2f4f6 !important;
+    color: #4e5968 !important;
+    border: none !important;
+    padding: 0.8rem 1.5rem !important;
+    border-radius: 14px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
 }
 
-/* file uploader */
+/* ── 파일 업로더 ── */
 [data-testid="stFileUploader"] {
-    border: 2px dashed #d1d5db; border-radius: 12px; padding: 0.75rem;
+    border: 2px dashed #d1d6db;
+    border-radius: 16px;
+    padding: 1rem;
+    background: #fafbfc;
+}
+/* 업로더 내부 버튼/텍스트 폰트 복원 */
+[data-testid="stFileUploader"] * {
+    font-family: 'Noto Sans KR', -apple-system, sans-serif !important;
+}
+[data-testid="stFileUploader"] button {
+    font-family: 'Noto Sans KR', -apple-system, sans-serif !important;
+}
+/* 모든 Streamlit 위젯 내부에서 Material font 제외 */
+[data-testid="stFileUploader"] .material-symbols-rounded,
+.material-symbols-rounded {
+    font-family: 'Material Symbols Rounded' !important;
+}
+
+/* ── 탭 (토스 스타일) ── */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0;
+    background: #f2f4f6;
+    border-radius: 12px;
+    padding: 3px;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.6rem 1rem;
+    color: #8b95a1;
+}
+.stTabs [aria-selected="true"] {
+    background: #ffffff !important;
+    color: #191f28 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.stTabs [data-baseweb="tab-highlight"] {
+    display: none;
+}
+
+/* ── 구분선 ── */
+hr {
+    border: none;
+    border-top: 1px solid #f2f4f6;
+    margin: 1.5rem 0;
+}
+
+/* ── 테이블 ── */
+.stDataFrame {
+    border-radius: 14px !important;
+    overflow: hidden;
+}
+
+/* ── 푸터 ── */
+.toss-footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    margin-top: 3rem;
+    font-size: 0.78rem;
+    color: #b0b8c1;
+    line-height: 1.7;
+    border-top: 1px solid #f2f4f6;
+}
+
+/* ── 유틸리티 ── */
+.text-muted { color: #8b95a1; }
+.text-primary { color: #3182f6; }
+.text-danger { color: #d1242f; }
+.text-success { color: #1a7f37; }
+.text-warning { color: #9a6700; }
+.fw-800 { font-weight: 800; }
+.fw-700 { font-weight: 700; }
+.fw-600 { font-weight: 600; }
+.fs-sm { font-size: 0.85rem; }
+.fs-xs { font-size: 0.78rem; }
+
+/* 보안 배너 */
+.security-banner {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: #e6f9ed; border-radius: 14px;
+    padding: 1rem 1.25rem; margin: 1rem 0;
+    font-size: 0.88rem; color: #1a7f37;
 }
 </style>
 """
 
 
 def inject_css():
-    """공통 CSS 주입."""
+    """공통 CSS + Material Icons 주입."""
+    # Material Icons를 link 태그로 로드 (CSS @import 대신)
+    st.markdown(
+        '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:'
+        'opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">',
+        unsafe_allow_html=True,
+    )
     st.markdown(COMMON_CSS, unsafe_allow_html=True)
 
 
 def hero(title: str, subtitle: str):
-    """그라디언트 헤더."""
+    """토스 스타일 좌측 정렬 헤더."""
     st.markdown(f"""
-    <div class="hero">
+    <div class="toss-hero">
         <h1>{title}</h1>
         <p>{subtitle}</p>
     </div>
     """, unsafe_allow_html=True)
 
 
-def card_start(title: str):
-    st.markdown(f'<div class="card"><div class="card-title">{title}</div>', unsafe_allow_html=True)
+def card_start(title: str = ""):
+    title_html = f'<div class="toss-card-title">{title}</div>' if title else ""
+    st.markdown(f'<div class="toss-card">{title_html}', unsafe_allow_html=True)
 
 
 def card_end():
@@ -115,12 +347,12 @@ def card_end():
 
 
 def stat_badges(items: list[tuple[str, str]]):
-    """[(값, 라벨), ...] → 통계 뱃지 행."""
+    """[(값, 라벨), ...] → 토스 스타일 통계."""
     badges = "".join(
-        f'<div class="stat-badge"><div class="num">{val}</div><div class="label">{label}</div></div>'
+        f'<div class="toss-stat"><div class="num">{val}</div><div class="label">{label}</div></div>'
         for val, label in items
     )
-    st.markdown(f'<div class="stat-row">{badges}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="toss-stats">{badges}</div>', unsafe_allow_html=True)
 
 
 def status_badge(status: str) -> str:
@@ -131,10 +363,10 @@ def status_badge(status: str) -> str:
 
 
 def footer():
-    st.markdown("""
-    <div class="footer">
-        🔒 데이터 서버 저장 안 함 · 세션 종료 시 즉시 삭제<br>
-        본 도구는 "있는 그대로(AS-IS)" 무료로 제공되며, 출력 결과물에 대한 최종 책임은 사용자에게 있습니다.<br>
-        <span style="font-size:0.65rem;">사이드바 <b>⚖️ 이용약관</b>에서 개인정보 처리방침, 면책 조항, 오픈소스 라이선스를 확인할 수 있습니다.</span>
+    st.markdown(f"""
+    <div class="toss-footer">
+        {icon("lock", 14, "#b0b8c1")} 데이터 서버 저장 안 함 · 세션 종료 시 즉시 삭제<br>
+        본 도구는 무료로 제공되며 출력 결과물에 대한 최종 책임은 사용자에게 있습니다.<br>
+        <span style="font-size:0.7rem;">사이드바 ⚖️ 이용약관에서 개인정보 처리방침, 면책 조항, 오픈소스 라이선스를 확인하세요.</span>
     </div>
     """, unsafe_allow_html=True)

@@ -9,16 +9,21 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import streamlit as st
-from utils.style import inject_css, hero, card_start, card_end, footer
+from utils.style import inject_css, hero, card_start, card_end, icon, footer
 
 st.set_page_config(page_title="이용약관 | 칼퇴보장 QR 라벨기", page_icon="⚖️", layout="wide")
 inject_css()
-hero("⚖️ 이용약관 및 법적 고지", "안심하고 사용하세요 — 데이터 보안 · 면책 조항 · 오픈소스 라이선스")
+
+# ── 사이드바 브랜딩 ──
+st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
+
+hero("이용약관 및 법적 고지", "안심하고 사용하세요 — 데이터 보안 · 면책 조항 · 오픈소스 라이선스")
 
 # ══════════════════════════════════════════════════════════════════════
 # 1. 서비스 개요
 # ══════════════════════════════════════════════════════════════════════
-card_start("서비스 개요")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("info", 24, "#3182f6", 600)} 서비스 개요</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 **칼퇴보장 QR 라벨기**(이하 "본 서비스")는 개인이 제작·운영하는 **무료 도구**입니다.
 
@@ -31,7 +36,8 @@ card_end()
 # ══════════════════════════════════════════════════════════════════════
 # 2. 개인정보 처리방침 (Data Privacy)
 # ══════════════════════════════════════════════════════════════════════
-card_start("🔒 개인정보 처리방침 (Data Privacy)")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("shield_lock", 24, "#3182f6", 600)} 개인정보 처리방침 (Data Privacy)</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 본 서비스는 **개인정보를 수집·저장·전송하지 않습니다.**
 
@@ -53,14 +59,15 @@ st.markdown("""
 - 외부로 전송되거나 백업되지 않습니다.
 - 사용자가 직접 삭제할 수 있습니다.
 
-> 💡 **요약:** 본 서비스는 사용자의 개인정보를 일절 수집하지 않으므로, 「개인정보 보호법」상 개인정보처리자에 해당하지 않습니다.
+> **요약:** 본 서비스는 사용자의 개인정보를 일절 수집하지 않으므로, 「개인정보 보호법」상 개인정보처리자에 해당하지 않습니다.
 """)
 card_end()
 
 # ══════════════════════════════════════════════════════════════════════
 # 3. 면책 조항 (Disclaimer / No Warranty)
 # ══════════════════════════════════════════════════════════════════════
-card_start("📋 면책 조항 (Disclaimer)")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("description", 24, "#3182f6", 600)} 면책 조항 (Disclaimer)</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 본 서비스는 **"있는 그대로(AS-IS)"** 무료로 제공되며, 다음 사항에 대해 **어떠한 보증도 하지 않습니다:**
 
@@ -76,14 +83,15 @@ st.markdown("""
 - **유통기한 관리, 재고 관리** 등 업무상 중요한 용도로 사용할 경우, 반드시 **출력물을 사전 검증**한 후 사용하시기 바랍니다.
 - 본 서비스는 의료, 항공, 원자력 등 **안전이 중대한 분야**에서의 사용을 의도하지 않습니다.
 
-> ⚠️ **중요 용도에 사용 시 반드시 사전 테스트를 거치시기 바랍니다.**
+> **중요 용도에 사용 시 반드시 사전 테스트를 거치시기 바랍니다.**
 """)
 card_end()
 
 # ══════════════════════════════════════════════════════════════════════
 # 4. 상표 관련 고지
 # ══════════════════════════════════════════════════════════════════════
-card_start("®️ 상표 관련 고지")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("balance", 24, "#3182f6", 600)} 상표 관련 고지</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 - **"폼텍(Formtec)"**은 (주)폼텍의 등록 상표입니다. 본 서비스는 폼텍 제품과 **공식적인 제휴 관계가 없으며**, 해당 라벨지 규격에 **호환되는 PDF를 생성**할 뿐입니다.
 - 기타 본 서비스에서 언급되는 브랜드명은 각 소유자의 상표이며, 식별 목적으로만 사용됩니다.
@@ -93,7 +101,8 @@ card_end()
 # ══════════════════════════════════════════════════════════════════════
 # 5. 오픈소스 라이선스 고지
 # ══════════════════════════════════════════════════════════════════════
-card_start("📦 오픈소스 라이선스 고지 (Open Source Licenses)")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("code", 24, "#3182f6", 600)} 오픈소스 라이선스 고지</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 본 서비스는 다음 오픈소스 라이브러리를 사용하여 제작되었으며, 모든 라이브러리는 **상업적 사용이 허용**되는 라이선스입니다.
 
@@ -119,7 +128,8 @@ card_end()
 # ══════════════════════════════════════════════════════════════════════
 # 6. 유사 서비스 관련
 # ══════════════════════════════════════════════════════════════════════
-card_start("🤝 유사 서비스 관련")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("gavel", 24, "#3182f6", 600)} 유사 서비스 관련</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 - 본 서비스는 독자적으로 개발된 코드를 사용하며, 기존 유료/무료 QR 생성 서비스의 코드를 복제·크롤링·역공학하지 않았습니다.
 - 무료 도구 제공은 「공정거래법」상 자유 경쟁의 원칙에 해당하며, 특정 서비스의 영업을 방해할 의도가 없습니다.
@@ -129,7 +139,8 @@ card_end()
 # ══════════════════════════════════════════════════════════════════════
 # 7. 사용 시 주의사항
 # ══════════════════════════════════════════════════════════════════════
-card_start("⚠️ 사용 시 주의사항")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("info", 24, "#3182f6", 600)} 사용 시 주의사항</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 1. **라벨 출력 전 테스트:** 처음 사용 시 1장을 먼저 출력하여 프린터·라벨지와의 정렬 상태를 확인하세요.
 2. **유통기한 관리:** 본 서비스의 유통기한 표시는 보조 도구이며, 법적 효력이 있는 유통기한 관리 시스템을 대체하지 않습니다.
@@ -141,7 +152,8 @@ card_end()
 # ══════════════════════════════════════════════════════════════════════
 # 8. 문의 및 시행일
 # ══════════════════════════════════════════════════════════════════════
-card_start("📅 시행일 및 문의")
+st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("gavel", 24, "#3182f6", 600)} 시행일 및 문의</div>', unsafe_allow_html=True)
+card_start("")
 st.markdown("""
 - **시행일:** 2026년 4월 1일
 - **최종 수정일:** 2026년 4월 1일

@@ -22,11 +22,14 @@ from reportlab.lib.colors import HexColor, black, white
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
-from utils.style import inject_css, hero, card_start, card_end, stat_badges, footer
+from utils.style import inject_css, hero, card_start, card_end, stat_badges, icon, footer
 from utils import db
 
-st.set_page_config(page_title="모바일 입력 | 칼퇴보장 QR 라벨기", page_icon="📱", layout="centered")
+st.set_page_config(page_title="모바일 입력 | 칼퇴보장 QR 라벨기", page_icon="📱", layout="wide")
 inject_css()
+
+# ── 사이드바 브랜딩 ──
+st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
 
 # ── 모바일 최적화 CSS ──
 st.markdown("""
@@ -36,7 +39,7 @@ st.markdown("""
     width: 100% !important;
     min-height: 56px !important;
     font-size: 1.1rem !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     font-weight: 600 !important;
 }
 
@@ -50,7 +53,7 @@ st.markdown("""
 .item-card {
     background: #f9fafb;
     border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 0.75rem;
     margin-bottom: 0.5rem;
     display: flex;
@@ -64,7 +67,7 @@ st.markdown("""
 .ocr-result {
     background: #eff6ff;
     border: 1px solid #bfdbfe;
-    border-radius: 10px;
+    border-radius: 14px;
     padding: 1rem;
     margin: 0.5rem 0;
 }
@@ -78,7 +81,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-hero("📱 모바일 현장 입력", "엑셀 없이 폰으로 즉석 입력 · 사진으로 유통기한 자동 인식")
+hero("모바일 현장 입력", "엑셀 없이 폰으로 즉석 입력 · 사진으로 유통기한 자동 인식")
 
 # ══════════════════════════════════════════════════════════════════════
 # 폼텍 규격 & 유틸
@@ -255,7 +258,11 @@ items = st.session_state["mobile_items"]
 # ══════════════════════════════════════════════════════════════════════
 # 탭 구성
 # ══════════════════════════════════════════════════════════════════════
-tab_manual, tab_ocr, tab_bulk = st.tabs(["✏️ 직접 입력", "📷 사진 인식 (OCR)", "🔢 대량 생성"])
+tab_manual, tab_ocr, tab_bulk = st.tabs([
+    "직접 입력",
+    "사진 인식 (OCR)",
+    "대량 생성",
+])
 
 # ── 탭 1: 직접 입력 ──
 with tab_manual:
@@ -273,7 +280,7 @@ with tab_manual:
     item_cat = st.text_input("카테고리", placeholder="예: 유제품", key="m_cat")
 
     st.markdown('<div class="mobile-btn">', unsafe_allow_html=True)
-    if st.button("➕ 목록에 추가", type="primary", use_container_width=True, key="add_item"):
+    if st.button("목록에 추가", type="primary", use_container_width=True, key="add_item"):
         if not item_id or not item_name:
             st.error("관리번호와 상품명은 필수입니다.")
         else:
@@ -284,26 +291,30 @@ with tab_manual:
                 "category": item_cat,
             })
             st.session_state["mobile_items"] = items
-            st.success(f"✅ '{item_name}' 추가 완료 (총 {len(items)}건)")
+            st.success(f"'{item_name}' 추가 완료 (총 {len(items)}건)")
             st.rerun()
     st.markdown('</div>', unsafe_allow_html=True)
     card_end()
 
 # ── 탭 2: 사진 인식 (OCR) ──
 with tab_ocr:
-    card_start("📷 사진으로 유통기한 자동 인식")
-    st.markdown("""
-    <div class="alert alert-info">
-        📸 상품 뒷면의 유통기한이 적힌 부분을 찍거나 이미지를 올려주세요.<br>
-        <b>AI가 날짜를 자동으로 읽어냅니다.</b> (EasyOCR · 무료 · 오프라인)
+    card_start(f"{icon('photo_camera', 20, '#3182f6')} 사진으로 유통기한 자동 인식")
+    st.markdown(f"""
+    <div class="toss-alert toss-alert-info">
+        {icon("photo_camera", 20, "#0969da")}
+        <span>상품 뒷면의 유통기한이 적힌 부분을 찍거나 이미지를 올려주세요.<br>
+        <b>AI가 날짜를 자동으로 읽어냅니다.</b> (EasyOCR · 무료 · 오프라인)</span>
     </div>
     """, unsafe_allow_html=True)
 
     # 이미지 입력 (카메라 또는 파일)
-    input_method = st.radio("입력 방법", ["📁 이미지 파일 업로드", "📷 카메라 촬영"], horizontal=True, key="ocr_method")
+    input_method = st.radio("입력 방법", [
+        "이미지 파일 업로드",
+        "카메라 촬영",
+    ], horizontal=True, key="ocr_method")
 
     img = None
-    if input_method == "📷 카메라 촬영":
+    if "카메라" in input_method:
         cam_img = st.camera_input("카메라로 유통기한 촬영", key="ocr_cam")
         if cam_img:
             img = Image.open(cam_img)
@@ -323,7 +334,7 @@ with tab_ocr:
             ocr_available = False
 
         if ocr_available:
-            with st.spinner("🤖 AI가 글자를 읽고 있습니다..."):
+            with st.spinner("AI가 글자를 읽고 있습니다..."):
                 full_text, dates = run_ocr(img)
 
             if full_text:
@@ -334,7 +345,7 @@ with tab_ocr:
                 st.markdown(f"""
                 <div class="ocr-result">
                     <div style="text-align:center; font-size:0.85rem; color:#1e40af; font-weight:500;">
-                        🎉 유통기한을 인식했습니다!
+                        {icon("task_alt", 20, "#1e40af")} 유통기한을 인식했습니다!
                     </div>
                     <div class="ocr-date">{dates[0]}</div>
                 </div>
@@ -345,14 +356,14 @@ with tab_ocr:
 
                 # 자동 입력 폼
                 st.divider()
-                st.markdown("**인식된 날짜로 상품 등록:**")
+                st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("edit", 24, "#3182f6", 600)} 인식된 날짜로 상품 등록</div>', unsafe_allow_html=True)
                 ocr_id = st.text_input("관리번호", placeholder="예: PROD-001", key="ocr_id")
                 ocr_name = st.text_input("상품명", placeholder="예: 매일우유 900ml", key="ocr_name")
                 selected_date = st.selectbox("인식된 유통기한", dates, key="ocr_date")
                 ocr_loc = st.text_input("보관위치", placeholder="예: 냉장고B", key="ocr_loc")
 
                 st.markdown('<div class="mobile-btn">', unsafe_allow_html=True)
-                if st.button("➕ 이 상품을 목록에 추가", type="primary", use_container_width=True, key="ocr_add"):
+                if st.button("이 상품을 목록에 추가", type="primary", use_container_width=True, key="ocr_add"):
                     if not ocr_id or not ocr_name:
                         st.error("관리번호와 상품명은 필수입니다.")
                     else:
@@ -362,27 +373,25 @@ with tab_ocr:
                             "category": "",
                         })
                         st.session_state["mobile_items"] = items
-                        st.success(f"✅ '{ocr_name}' 추가 (유통기한: {selected_date})")
+                        st.success(f"'{ocr_name}' 추가 (유통기한: {selected_date})")
                         st.rerun()
                 st.markdown('</div>', unsafe_allow_html=True)
             else:
                 st.warning("날짜 패턴을 찾지 못했습니다. 직접 입력해주세요.")
                 st.caption("지원 형식: 2026.04.01, 2026-04-01, 2026년4월1일, EXP:20260401 등")
         else:
-            st.warning("""
-            ⚠️ **EasyOCR이 설치되지 않았습니다.**
-
-            터미널에서 아래 명령어를 실행해주세요:
-            ```
-            pip install easyocr
-            ```
-
-            설치 후 페이지를 새로고침하면 OCR 기능을 사용할 수 있습니다.
-            """)
+            st.markdown(f"""
+            <div class="toss-alert toss-alert-warning">
+                {icon("warning", 20, "#9a6700")}
+                <span><b>EasyOCR이 설치되지 않았습니다.</b><br>
+                터미널에서 <code>pip install easyocr</code> 를 실행해주세요.<br>
+                설치 후 페이지를 새로고침하면 OCR 기능을 사용할 수 있습니다.</span>
+            </div>
+            """, unsafe_allow_html=True)
 
             # OCR 없이 수동 날짜 입력
             st.divider()
-            st.markdown("**수동으로 직접 입력:**")
+            st.markdown(f'<div style="font-size:1.15rem; font-weight:800; color:#191f28; margin:2rem 0 0.75rem; display:flex; align-items:center; gap:8px;">{icon("edit", 24, "#3182f6", 600)} 수동으로 직접 입력</div>', unsafe_allow_html=True)
             manual_date = st.text_input("유통기한 직접 입력 (YYYY-MM-DD)", key="ocr_manual_date")
             if manual_date:
                 dates_found = extract_dates_from_text(manual_date)
@@ -393,11 +402,12 @@ with tab_ocr:
 
 # ── 탭 3: 대량 생성 ──
 with tab_bulk:
-    card_start("🔢 대량 자동 생성")
-    st.markdown("""
-    <div class="alert alert-info">
-        💡 <b>귀찮음 제로 모드</b> — 상품명과 개수만 입력하세요!<br>
-        자동으로 우유_01, 우유_02, ... 고유번호가 생성됩니다.
+    card_start(f"{icon('tag', 20, '#3182f6')} 대량 자동 생성")
+    st.markdown(f"""
+    <div class="toss-alert toss-alert-info">
+        {icon("info", 20, "#0969da")}
+        <span><b>귀찮음 제로 모드</b> — 상품명과 개수만 입력하세요!<br>
+        자동으로 우유_01, 우유_02, ... 고유번호가 생성됩니다.</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -406,7 +416,7 @@ with tab_bulk:
     bulk_expiry = st.date_input("유통기한 (전체 동일)", value=None, key="bulk_expiry")
 
     st.markdown('<div class="mobile-btn">', unsafe_allow_html=True)
-    if st.button(f"🔢 {bulk_count}개 자동 생성", type="primary", use_container_width=True, key="bulk_gen"):
+    if st.button(f"{bulk_count}개 자동 생성", type="primary", use_container_width=True, key="bulk_gen"):
         digits = len(str(bulk_count))
         exp_str = bulk_expiry.strftime("%Y-%m-%d") if bulk_expiry else ""
         for i in range(1, int(bulk_count) + 1):
@@ -416,7 +426,7 @@ with tab_bulk:
                 "expiry": exp_str, "location": "", "category": "",
             })
         st.session_state["mobile_items"] = items
-        st.success(f"✅ {bulk_count}개 생성 완료! (총 {len(items)}건)")
+        st.success(f"{bulk_count}개 생성 완료! (총 {len(items)}건)")
         st.rerun()
     st.markdown('</div>', unsafe_allow_html=True)
     card_end()
@@ -427,7 +437,7 @@ with tab_bulk:
 st.divider()
 
 if items:
-    card_start(f"📋 입력된 상품 목록 ({len(items)}건)")
+    card_start(f"{icon('smartphone', 20, '#3182f6')} 입력된 상품 목록 ({len(items)}건)")
 
     for i, item in enumerate(items):
         d_day = calc_d_day(item.get("expiry", ""))
@@ -459,19 +469,19 @@ if items:
         del_idx = st.number_input("삭제할 번호 (1부터)", min_value=1, max_value=max(1, len(items)), value=1, key="del_idx")
     with col_del2:
         st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("🗑️ 해당 항목 삭제", key="del_one"):
+        if st.button("해당 항목 삭제", key="del_one"):
             items.pop(int(del_idx) - 1)
             st.session_state["mobile_items"] = items
             st.rerun()
 
-    if st.button("🗑️ 전체 초기화", key="del_all"):
+    if st.button("전체 초기화", key="del_all"):
         st.session_state["mobile_items"] = []
         st.rerun()
 
     card_end()
 
     # ── PDF 생성 ──
-    card_start("📄 라벨 PDF 생성")
+    card_start(f"{icon('download', 20, '#3182f6')} 라벨 PDF 생성")
 
     preset_name = st.selectbox("라벨지 규격", list(LABEL_PRESETS.keys()), key="pdf_preset")
     preset = LABEL_PRESETS[preset_name]
@@ -487,7 +497,7 @@ if items:
 
     st.markdown('<div class="big-btn-wrap mobile-btn">', unsafe_allow_html=True)
     st.download_button(
-        label=f"📄 PDF 라벨 생성 (무료) — {pages}페이지 · {total}라벨",
+        label=f"PDF 라벨 생성 (무료) — {pages}페이지 · {total}라벨",
         data=pdf_bytes, file_name="qr_labels.pdf", mime="application/pdf",
         use_container_width=True,
     )
@@ -505,13 +515,13 @@ if items:
                     "stock": 1, "min_stock": 5, "status": "정상",
                 })
                 db.add_log(it["id"], "입고", 1, note="모바일 등록")
-            st.success(f"✅ {total}건 DB 등록 완료!")
+            st.success(f"{total}건 DB 등록 완료!")
 
     card_end()
 else:
-    st.markdown("""
-    <div class="card" style="text-align:center; color:#6b7280;">
-        <p style="font-size:2.5rem; margin:0;">📝</p>
+    st.markdown(f"""
+    <div class="toss-card" style="text-align:center; color:#6b7280;">
+        <p style="margin:0;">{icon("edit", 40, "#b0b8c1")}</p>
         <p style="font-weight:500; color:#374151; margin:0.5rem 0 0.25rem;">
             위 탭에서 상품을 입력하세요
         </p>
@@ -522,11 +532,9 @@ else:
     """, unsafe_allow_html=True)
 
 # ── 보안 배너 ──
-st.markdown("""
-<div class="security-banner" style="display:flex; align-items:center; gap:0.75rem;
-    background:#f0fdf4; border:1px solid #86efac; border-radius:10px;
-    padding:0.75rem 1rem; margin:1rem 0; font-size:0.8rem; color:#166534;">
-    <span style="font-size:1.5rem;">🔒</span>
+st.markdown(f"""
+<div class="security-banner">
+    {icon("lock", 20, "#1a7f37")}
     <span>입력한 데이터는 브라우저에서만 처리됩니다. 외부 서버로 전송되지 않습니다.</span>
 </div>
 """, unsafe_allow_html=True)

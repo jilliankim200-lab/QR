@@ -9,12 +9,16 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from datetime import datetime
 import streamlit as st
 import pandas as pd
-from utils.style import inject_css, hero, card_start, card_end, stat_badges, status_badge, footer
+from utils.style import inject_css, hero, card_start, card_end, stat_badges, status_badge, icon, footer
 from utils import db
 
 st.set_page_config(page_title="재고 관리 | QR 라벨기", page_icon="📦", layout="wide")
 inject_css()
-hero("📦 재고 관리", "상품 등록 · 입출고 처리 · 위치 관리 · 재고 현황")
+
+# ── 사이드바 브랜딩 ──
+st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
+
+hero("재고 관리", "상품 등록 · 입출고 처리 · 위치 관리 · 재고 현황")
 
 items_df = db.load_items()
 total = len(items_df)
@@ -30,17 +34,26 @@ if total > 0:
     ])
 
 # ── 탭 구성 ──
-tab_list, tab_inout, tab_add = st.tabs(["📋 상품 목록", "🔄 입고/출고", "➕ 상품 등록"])
+tab_list, tab_inout, tab_add = st.tabs([
+    "상품 목록",
+    "입고/출고",
+    "상품 등록",
+])
 
 # ── 탭 1: 상품 목록 ──
 with tab_list:
     if total == 0:
-        st.info("등록된 상품이 없습니다. '상품 등록' 탭이나 '라벨 생성' 페이지에서 등록하세요.")
+        st.markdown(f"""
+        <div class="toss-alert toss-alert-info">
+            {icon("info", 20, "#0969da")}
+            <span>등록된 상품이 없습니다. '상품 등록' 탭이나 '라벨 생성' 페이지에서 등록하세요.</span>
+        </div>
+        """, unsafe_allow_html=True)
     else:
         # 필터
         col_f1, col_f2, col_f3 = st.columns(3)
         with col_f1:
-            search = st.text_input("검색 (ID 또는 이름)", key="search")
+            search = st.text_input(f"{icon('search', 16)} 검색 (ID 또는 이름)", key="search")
         with col_f2:
             categories = ["전체"] + sorted(items_df["category"].unique().tolist())
             cat_filter = st.selectbox("카테고리", categories, key="cat_filter")
@@ -61,7 +74,12 @@ with tab_list:
 
         # 테이블 표시
         if filtered.empty:
-            st.warning("조건에 맞는 상품이 없습니다.")
+            st.markdown(f"""
+            <div class="toss-alert toss-alert-warning">
+                {icon("warning", 20, "#9a6700")}
+                <span>조건에 맞는 상품이 없습니다.</span>
+            </div>
+            """, unsafe_allow_html=True)
         else:
             display_df = filtered[["item_id", "name", "category", "stock", "min_stock", "location", "status", "expiry_date"]].copy()
             display_df.columns = ["고유번호", "상품명", "카테고리", "재고", "안전재고", "위치", "상태", "유통기한"]
@@ -121,9 +139,14 @@ with tab_list:
 # ── 탭 2: 입고/출고 ──
 with tab_inout:
     if total == 0:
-        st.info("등록된 상품이 없습니다.")
+        st.markdown(f"""
+        <div class="toss-alert toss-alert-info">
+            {icon("info", 20, "#0969da")}
+            <span>등록된 상품이 없습니다.</span>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        card_start("입고 / 출고 처리")
+        card_start(f"{icon('swap_horiz', 20, '#3182f6')} 입고 / 출고 처리")
         io_col1, io_col2 = st.columns(2)
 
         with io_col1:
@@ -147,14 +170,14 @@ with tab_inout:
                 delta = qty if "입고" in action else -qty
                 act = "입고" if "입고" in action else "출고"
                 db.adjust_stock(sel_id, delta, act, worker, note)
-                st.success(f"✅ {act} 완료: {sel_id} → {delta:+d}개")
+                st.success(f"{act} 완료: {sel_id} → {delta:+d}개")
                 st.rerun()
         card_end()
 
         # 최근 이력
         logs = db.load_logs()
         if not logs.empty:
-            card_start("최근 입출고 이력")
+            card_start(f"{icon('history', 20, '#3182f6')} 최근 입출고 이력")
             recent = logs.sort_values("timestamp", ascending=False).head(20)
             display_logs = recent[["timestamp", "item_id", "action", "quantity", "worker", "note"]].copy()
             display_logs.columns = ["시각", "고유번호", "구분", "수량", "작업자", "비고"]
@@ -163,7 +186,7 @@ with tab_inout:
 
 # ── 탭 3: 상품 등록 ──
 with tab_add:
-    card_start("새 상품 등록")
+    card_start(f"{icon('add', 20, '#3182f6')} 새 상품 등록")
     ac1, ac2 = st.columns(2)
     with ac1:
         new_id = st.text_input("고유번호 (QR 데이터)", key="add_id")
@@ -188,7 +211,7 @@ with tab_add:
                 "status": "정상", "memo": new_memo,
             })
             db.add_log(new_id, "입고", new_stock, note="신규 등록")
-            st.success(f"✅ '{new_name}' 등록 완료!")
+            st.success(f"'{new_name}' 등록 완료!")
             st.rerun()
     card_end()
 
