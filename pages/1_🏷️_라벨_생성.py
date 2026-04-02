@@ -25,15 +25,7 @@ from utils import db
 st.set_page_config(page_title="라벨 생성", page_icon="📎", layout="wide")
 inject_css()
 
-# 사이드바
-st.sidebar.markdown(f"""
-<div style="padding:0.5rem 0;">
-    <div style="font-size:1rem; font-weight:800; color:#191f28; display:flex; align-items:center; gap:8px;">
-        {icon("qr_code_2", 24, "#3182f6", 700)} 칼퇴보장 QR 라벨기
-    </div>
-    <div style="font-size:0.75rem; color:#8b95a1; margin-top:3px;">무료 · 무제한 · 데이터 저장 안 함</div>
-</div>
-""", unsafe_allow_html=True)
+# 사이드바 로고는 inject_css()에서 자동 주입
 
 # ── 폼텍 규격 ──
 LABEL_PRESETS = {

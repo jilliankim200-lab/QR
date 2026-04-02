@@ -13,21 +13,7 @@ from utils import db
 st.set_page_config(page_title="칼퇴보장 QR 라벨기", page_icon="📎", layout="wide")
 inject_css()
 
-# 사이드바
-st.sidebar.markdown(f"""
-<div style="padding:1rem 0 0.75rem;">
-    <div style="font-size:1.1rem; font-weight:800; color:#191f28; display:flex; align-items:center; gap:8px;">
-        {icon("qr_code_2", 28, "#3182f6", 700)} 칼퇴보장 QR 라벨기
-    </div>
-    <div style="font-size:0.75rem; color:#8b95a1; margin-top:4px;">무료 · 무제한 · 데이터 저장 안 함</div>
-</div>
-<a href="/" target="_self" style="display:flex; align-items:center; gap:8px;
-    padding:0.6rem 0.75rem; border-radius:10px; background:#f2f4f6;
-    text-decoration:none; color:#191f28; font-weight:600; font-size:0.9rem;
-    margin-bottom:0.5rem;">
-    {icon("home", 20, "#3182f6", 600)} 홈
-</a>
-""", unsafe_allow_html=True)
+# 사이드바 로고는 inject_css()에서 자동 주입
 
 # ── 데이터 로드 ──
 items_df = db.load_items()
@@ -160,16 +146,17 @@ if total_items == 0:
     """, unsafe_allow_html=True)
 
     menus = [
-        ("label", "#3182f6", "라벨 생성", "엑셀 업로드 → 열 매칭 → QR 라벨 PDF 생성. 유통기한 열 선택 시 D-Day 자동 표시."),
-        ("smartphone", "#8b5cf6", "모바일 입력", "엑셀 없이 직접 입력, 사진 OCR 인식, 귀찮음 제로 대량 생성."),
-        ("inventory_2", "#1a7f37", "재고 관리", "상품 등록/수정/삭제, 입출고 처리, 위치·안전재고 관리."),
-        ("qr_code_scanner", "#e65100", "QR 스캔", "스마트폰 스캔 → 상품 정보 즉시 표시 → 원터치 입고/출고/점검."),
-        ("monitoring", "#0969da", "대시보드", "유통기한 D-Day, 재고 부족 현황, 카테고리별 통계, 입출고 이력."),
-        ("gavel", "#8b95a1", "이용약관", "개인정보 처리방침, 면책 조항, 오픈소스 라이선스."),
+        ("label", "#3182f6", "라벨 생성", "엑셀 업로드 → 열 매칭 → QR 라벨 PDF 생성. 유통기한 열 선택 시 D-Day 자동 표시.", "/🏷️_라벨_생성"),
+        ("smartphone", "#8b5cf6", "모바일 입력", "엑셀 없이 직접 입력, 사진 OCR 인식, 귀찮음 제로 대량 생성.", "/📱_모바일_입력"),
+        ("inventory_2", "#1a7f37", "재고 관리", "상품 등록/수정/삭제, 입출고 처리, 위치·안전재고 관리.", "/📦_재고_관리"),
+        ("qr_code_scanner", "#e65100", "QR 스캔", "스마트폰 스캔 → 상품 정보 즉시 표시 → 원터치 입고/출고/점검.", "/📱_QR_스캔"),
+        ("monitoring", "#0969da", "대시보드", "유통기한 D-Day, 재고 부족 현황, 카테고리별 통계, 입출고 이력.", "/📊_대시보드"),
+        ("gavel", "#8b95a1", "이용약관", "개인정보 처리방침, 면책 조항, 오픈소스 라이선스.", "/⚖️_이용약관"),
     ]
 
-    for ic, color, title, desc in menus:
+    for ic, color, title, desc, link in menus:
         st.markdown(f"""
+        <a href="{link}" target="_self" style="text-decoration:none; display:block;">
         <div class="toss-card" style="display:flex; align-items:center; gap:1rem; cursor:pointer;">
             <div style="min-width:40px; height:40px; border-radius:10px; background:#f2f4f6;
                         display:flex; align-items:center; justify-content:center;">
@@ -181,6 +168,7 @@ if total_items == 0:
             </div>
             {icon("chevron_right", 20, "#d1d6db")}
         </div>
+        </a>
         """, unsafe_allow_html=True)
 
     # ── 시작 CTA ──

@@ -14,8 +14,7 @@ from utils.style import inject_css, hero, card_start, card_end, icon, footer
 st.set_page_config(page_title="이용약관 | 칼퇴보장 QR 라벨기", page_icon="⚖️", layout="wide")
 inject_css()
 
-# ── 사이드바 브랜딩 ──
-st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
+# 사이드바 로고는 inject_css()에서 자동 주입
 
 hero("이용약관 및 법적 고지", "안심하고 사용하세요 — 데이터 보안 · 면책 조항 · 오픈소스 라이선스")
 

@@ -71,6 +71,18 @@ html, body, [class*="st-"] {
     display: none;
 }
 
+/* 사이드바 상단에 로고 영역 고정 */
+[data-testid="stSidebar"]::before {
+    content: '';
+    display: block;
+}
+/* 로고를 네비 위에 배치: position fixed */
+.sidebar-logo {
+    padding: 1.25rem 1rem 0.75rem;
+    border-bottom: 1px solid #f2f4f6;
+    margin-bottom: 0.5rem;
+}
+
 /* ── 토스 히어로 ── */
 .toss-hero {
     text-align: left;
@@ -233,15 +245,23 @@ html, body, [class*="st-"] {
     padding: 1rem;
     background: #fafbfc;
 }
-/* 업로더 내부 버튼/텍스트 폰트 복원 */
-[data-testid="stFileUploader"] * {
+/*
+ * Streamlit 위젯 내부 폰트 복원
+ * Material Symbols Rounded 폰트가 Streamlit 내부 텍스트
+ * (upload, arrow_right 등)를 아이콘으로 렌더링하는 것을 방지
+ */
+[data-testid="stFileUploader"] *,
+[data-testid="stExpander"] summary *,
+[data-testid="stExpander"] summary,
+.streamlit-expanderHeader *,
+.streamlit-expanderHeader,
+[data-testid="stSidebar"] nav *,
+[data-testid="stSidebarNav"] *,
+button, select, input, textarea,
+[data-baseweb] * {
     font-family: 'Noto Sans KR', -apple-system, sans-serif !important;
 }
-[data-testid="stFileUploader"] button {
-    font-family: 'Noto Sans KR', -apple-system, sans-serif !important;
-}
-/* 모든 Streamlit 위젯 내부에서 Material font 제외 */
-[data-testid="stFileUploader"] .material-symbols-rounded,
+/* material-symbols-rounded 클래스만 아이콘 폰트 사용 */
 .material-symbols-rounded {
     font-family: 'Material Symbols Rounded' !important;
 }
@@ -317,14 +337,30 @@ hr {
 
 
 def inject_css():
-    """공통 CSS + Material Icons 주입."""
-    # Material Icons를 link 태그로 로드 (CSS @import 대신)
+    """공통 CSS + Material Icons + 사이드바 로고 주입."""
+    # Material Icons를 link 태그로 로드
     st.markdown(
         '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:'
         'opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">',
         unsafe_allow_html=True,
     )
     st.markdown(COMMON_CSS, unsafe_allow_html=True)
+
+    # 사이드바 최상단 로고 + 홈 버튼 (모든 페이지 공통)
+    st.sidebar.markdown(f"""
+    <div class="sidebar-logo">
+        <div style="font-size:1.1rem; font-weight:800; color:#191f28; display:flex; align-items:center; gap:8px;">
+            {icon("qr_code_2", 28, "#3182f6", 700)} 칼퇴보장 QR 라벨기
+        </div>
+        <div style="font-size:0.75rem; color:#8b95a1; margin-top:4px;">무료 · 무제한 · 데이터 저장 안 함</div>
+    </div>
+    <a href="/" target="_self" style="display:flex; align-items:center; gap:8px;
+        padding:0.6rem 0.75rem; border-radius:10px; background:#f2f4f6;
+        text-decoration:none; color:#191f28; font-weight:600; font-size:0.9rem;
+        margin:0 1rem 0.5rem;">
+        {icon("home", 20, "#3182f6", 600)} 홈
+    </a>
+    """, unsafe_allow_html=True)
 
 
 def hero(title: str, subtitle: str):

@@ -15,8 +15,7 @@ from utils import db
 st.set_page_config(page_title="대시보드 | QR 라벨기", page_icon="📊", layout="wide")
 inject_css()
 
-# ── 사이드바 브랜딩 ──
-st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
+# 사이드바 로고는 inject_css()에서 자동 주입
 
 hero("대시보드", f"전체 현황 한눈에 · {date.today().strftime('%Y년 %m월 %d일')}")
 

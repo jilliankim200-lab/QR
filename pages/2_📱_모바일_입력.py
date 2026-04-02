@@ -28,8 +28,7 @@ from utils import db
 st.set_page_config(page_title="모바일 입력 | 칼퇴보장 QR 라벨기", page_icon="📱", layout="wide")
 inject_css()
 
-# ── 사이드바 브랜딩 ──
-st.sidebar.markdown(f'{icon("qr_code_2", 28, "#3182f6", 600)} **칼퇴보장 QR 라벨기**', unsafe_allow_html=True)
+# 사이드바 로고는 inject_css()에서 자동 주입
 
 # ── 모바일 최적화 CSS ──
 st.markdown("""
